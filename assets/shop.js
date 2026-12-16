@@ -121,6 +121,50 @@
 
     const hero=document.getElementById('hero-product');
     if(hero){for(const test of [p=>/Sunfoil.*2L/i.test(p.name),p=>p.category==='fruit'&&/banana/i.test(p.name),p=>p.category==='dairy'&&/eggs/i.test(p.name),p=>p.category==='bakery'&&/brown/i.test(p.name)]){const product=READY.find(test);if(!product)continue;const box=document.createElement('div');const img=document.createElement('img');img.src=product.image;img.alt=product.name;const label=document.createElement('span');label.textContent=product.name;box.append(img,label);hero.append(box);}}
+
+    const feed=document.getElementById('xp-discover');
+    if(!isShop&&feed){
+      // The homepage is a curated preview. The category screen still owns the complete catalogue.
+      const pick=(cat,limit=8)=>{
+        if(cat==='featured')return featured.slice(0,limit);
+        const pool=READY.filter(p=>D.matches(p,cat));
+        const priced=pool.filter(hasPrice),rest=pool.filter(p=>!hasPrice(p));
+        const ordered=[...priced,...rest],out=[],brands=new Set();
+        const preferred=cat==='phones'?[/iPhone 16 Plus/i,/Samsung Galaxy S25/i,/iPhone 17/i]:cat==='appliances'?[/Blender/i,/Air Fryer/i,/Kettle/i]:[];
+        for(const re of preferred){const p=ordered.find(x=>re.test(x.name)&&!out.some(y=>y.id===x.id));if(p){out.push(p);brands.add(p.name.split(/\s+/)[0].toLowerCase());if(out.length===limit)return out;}}
+        for(const p of ordered){const brand=p.name.split(/\s+/)[0].toLowerCase();if(brands.has(brand))continue;brands.add(brand);out.push(p);if(out.length===limit)return out;}
+        for(const p of ordered){if(!out.some(x=>x.id===p.id))out.push(p);if(out.length===limit)break;}
+        return out;
+      };
+      const money=n=>(n/100).toLocaleString('en-ZA',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
+      function preview(p){
+        const a=document.createElement('a');a.className='xp-feed-card';a.href='product.html?id='+encodeURIComponent(p.id);a.dataset.productId=p.id;
+        const photo=document.createElement('div');photo.className='xp-feed-photo';
+        const img=document.createElement('img');img.src=displayedImage(p);img.alt='';img.loading='lazy';img.width=300;img.height=300;img.onerror=()=>{img.onerror=null;img.src='assets/product-unavailable.svg';};photo.append(img);
+        const info=document.createElement('div');info.className='xp-feed-info';
+        const name=document.createElement('span');name.className='xp-feed-name';name.textContent=p.displayName||p.name;name.title=p.displayName||p.name;
+        const price=document.createElement('span');price.className='xp-feed-price';
+        const note=document.createElement('small');
+        if(Number.isSafeInteger(p.priceMinor)&&p.priceMinor>0){price.textContent=(p.variantCount>1?'From M ':'M ')+money(p.priceMinor);note.textContent='Indicative price';}
+        else if(p.referenceCurrency==='ZAR'&&p.referencePriceMinor>0){price.textContent='R '+money(p.referencePriceMinor);note.textContent='Retailer reference';}
+        else {price.textContent='Request price';note.textContent='Sourced to order';}
+        price.append(note);info.append(name,price);a.append(photo,info);return a;
+      }
+      for(const row of feed.querySelectorAll('[data-xp-collection]')){
+        const rail=row.querySelector('.xp-feed-track'),prev=row.querySelector('[data-xp-prev]'),next=row.querySelector('[data-xp-next]'),buttons=row.querySelector('.xp-feed-controls');
+        const items=pick(row.dataset.xpCollection);if(!items.length){row.hidden=true;continue;}
+        rail.replaceChildren(...items.map(preview));
+        const update=()=>{const end=rail.scrollWidth-rail.clientWidth;buttons.hidden=end<=2;prev.disabled=rail.scrollLeft<=2;next.disabled=rail.scrollLeft>=end-2;};
+        const move=dir=>rail.scrollBy({left:Math.max(rail.clientWidth*.78,120)*dir,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));rail.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update,{passive:true});requestAnimationFrame(update);
+      }
+      for(const promo of feed.querySelectorAll('[data-xp-promo]')){
+        const picks=pick(promo.dataset.xpPromo,2);if(!picks.length){promo.hidden=true;continue;}
+        const target=promo.querySelector('.xp-promo-products');
+        for(const p of picks){const img=document.createElement('img');img.src=displayedImage(p);img.alt='';img.loading='lazy';img.width=300;img.height=300;img.onerror=()=>img.remove();target.append(img);}
+      }
+      updateCounts();return;
+    }
     function createCard(p){
       const card=document.createElement('article');card.className='item';card.dataset.category=p.category;card.dataset.productId=p.id;card.dataset.price=p.priceMinor;card.dataset.search=((p.displayName||p.name)+' '+p.search).toLowerCase();
       const pic=document.createElement('a');pic.href='product.html?id='+encodeURIComponent(p.id);pic.className='item-image';pic.setAttribute('aria-label','View '+p.name);const image=document.createElement('img');image.src=p.images?.[0]||p.image;image.alt=p.photoStatus==='reference'?'Category illustration; exact product photo pending':p.displayName||p.name;image.loading='lazy';image.width=image.height=300;image.onerror=()=>card.remove();pic.append(image);
