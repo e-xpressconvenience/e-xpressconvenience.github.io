@@ -61,7 +61,7 @@
     for(const department of [{id:'all',name:'All products'},...D.departments]){
       const count=department.id==='all'?READY.length:counts[department.id];
       const target=document.getElementById('department-sidebar');
-      if(target){const b=document.createElement('button');b.type='button';b.className='department-filter';b.dataset.filter=department.id;b.textContent=department.name+' · '+(count||'Request');if(department.id==='all')target.prepend(b);else{const key=['superstore','food',...D.food,'household','personal-care','oral-care','baby','bulk'].includes(department.id)?'daily':['apparel','beauty','skincare','fragrances','wigs','haircare','nails','beauty-tools','eyewear','sneakers','clothing','fashion-accessories','jewellery','watches'].includes(department.id)?'style':'other';groupTargets[key].append(b);}}
+      if(target){const b=document.createElement('button');b.type='button';b.className='department-filter';b.dataset.filter=department.id;b.textContent=department.name+' · '+(count||'Request');if(department.id==='all')target.prepend(b);else{const key=['superstore','grocery-top-up','food',...D.food,'household','personal-care','oral-care','baby','bulk'].includes(department.id)?'daily':['apparel','health-beauty','beauty','skincare','fragrances','wigs','haircare','nails','beauty-tools','eyewear','sneakers','clothing','fashion-accessories','jewellery','watches'].includes(department.id)?'style':'other';groupTargets[key].append(b);}}
       if(home&&['superstore','apparel','phones','appliances'].includes(department.id)){
         const a=document.createElement('a');a.href='products.html?category='+department.id;a.className='department-tile';
         const collage=document.createElement('div');collage.className='department-preview';
@@ -98,31 +98,24 @@
         const shopFloor=document.getElementById('shop-floor-shelves');
     if(shopFloor){
       const collections=[
-        {title:'Bread, sugar & pantry',intro:'The things on every household shopping list.',href:'products.html?category=food',wanted:[/Blue Ribbon Classic Brown Bread/i,/Blue Ribbon Toaster White Bread/i,/Huletts Sunsweet Brown Sugar 2KG/i,/Selati Brown Sugar 2KG/i,/Tastic Long Grain Parboiled Rice 2kg/i,/Sunfoil Sunflower Oil 2L/i],cats:['bakery','groceries','breakfast']},
-        {title:'Bathroom essentials',intro:'Toothpaste, soap, body care and daily hygiene.',href:'products.html?category=personal-care',wanted:[/Colgate Triple Action Toothpaste/i,/Aquafresh All In One Protection/i,/Baby Soft Fresh White/i,/Vaseline Blue Seal Original/i,/Lifebuoy Total 10/i,/Nivea Deodorant Roll-On Fresh Sensation/i],cats:['oral-care','personal-care','household']},
-        {title:'Skincare people know',intro:'Gentle Magic, POND’S, Garnier and more.',href:'products.html?category=skincare',wanted:[/Gentle Magic The Skincare Soap/i,/POND'S Perfect Colour Complex/i,/Gentle Magic The Skincare Cream Jar/i,/POND'S Flawless Radiance Even Tone/i,/Garnier Micellar Cleansing Water/i,/Nivea.*Body Lotion/i],cats:['skincare','beauty','personal-care']},
-        {title:'Perfumes & body sprays',intro:'Everyday fragrances and something special.',href:'products.html?category=fragrances',wanted:[/Yardley Lace Perfume/i,/Lentheric Solo Original/i,/Coty Exclamation Cologne/i,/Yardley English Blazer Eau de Toilette/i,/Yardley Gorgeous Perfume/i,/Lentheric Kaleidoscope Perfume/i],cats:['fragrances']},
-        {title:'The cleaning cupboard',intro:'Laundry, dishes, household hygiene and tissue.',href:'products.html?category=household',wanted:[/OMO Superlift Auto Washing Powder/i,/Sunlight Original Dishwashing Liquid/i,/Baby Soft Fresh White/i,/Dettol Original Antiseptic Liquid/i,/Sunlight Hand Washing Powder Tropical/i,/Sunlight Washing powder Tropical/i],cats:['household']},
-        {title:'The grocery top-up',intro:'Meals, breakfast and small everyday extras.',href:'products.html?category=food',wanted:[/KOO Baked Beans/i,/Bokomo Weet-Bix/i,/Clover.*Milk/i,/Eggs/i,/Blue Ribbon Classic Brown Bread/i,/Ricoffy/i],cats:['tinned','breakfast','dairy','groceries','fruit']}
+        {title:'Groceries & Pantry',category:'food',wanted:[/Blue Ribbon Classic Brown Bread/i,/Huletts Sunsweet Brown Sugar 2KG/i,/Tastic Long Grain Parboiled Rice 2kg/i]},
+        {title:'Health & Beauty',category:'health-beauty',wanted:[/Colgate Triple Action Toothpaste/i,/Gentle Magic The Skincare Soap/i,/Yardley Lace Perfume/i]},
+        {title:'Household & Cleaning',category:'household',wanted:[/OMO Superlift Auto Washing Powder/i,/Sunlight Original Dishwashing Liquid/i,/Baby Soft Fresh White/i]},
+        {title:'Grocery Top-Up',category:'grocery-top-up',wanted:[/KOO Baked Beans/i,/Clover.*Milk/i,/Bokomo Weet-Bix/i]}
       ];
+      shopFloor.replaceChildren();
       for(const collection of collections){
-        const section=document.createElement('section');section.className='shop-floor-shelf';
-        const heading=document.createElement('div');heading.className='shop-floor-shelf-head';
-        const h=document.createElement('h3');h.textContent=collection.title;
-        const see=document.createElement('a');see.href=collection.href;see.textContent='See all →';
-        const lead=document.createElement('p');lead.textContent=collection.intro;heading.append(h,see,lead);
-        const rail=document.createElement('div');rail.className='shop-floor-rail';const picked=[],seen=new Set();
-        const add=p=>{if(!p||seen.has(p.id)||!retailReady(p))return;seen.add(p.id);picked.push(p);};
-        for(const regex of collection.wanted)add(READY.find(p=>regex.test(p.name)));
-        if(picked.length<6)for(const p of READY){if(picked.length>=6)break;if(collection.cats.some(c=>D.matches(p,c)))add(p);}
-        for(const p of picked.slice(0,6)){
-          const link=document.createElement('a');link.href='product.html?id='+encodeURIComponent(p.id);link.className='shop-floor-item';
-          const photo=document.createElement('div');photo.className='shop-floor-photo';const img=document.createElement('img');img.src=p.image;img.alt=p.name;img.loading='lazy';img.onerror=()=>link.remove();photo.append(img);
-          const name=document.createElement('strong');name.textContent=p.displayName||p.name;
-          const cost=document.createElement('span');cost.textContent=p.priceMinor>0?(p.variantCount>1?'From M ':'Indicative M ')+Math.round(p.priceMinor/100).toLocaleString('en-ZA'):p.referencePriceMinor>0?'Retailer R '+(p.referencePriceMinor/100).toFixed(2):'Request price';
-          link.append(photo,name,cost);rail.append(link);
-        }
-        if(picked.length){section.append(heading,rail);shopFloor.append(section);}
+        const tile=document.createElement('a');tile.href='products.html?category='+collection.category;tile.className='xp-superstore-tile';
+        const photo=document.createElement('div');photo.className='xp-superstore-preview';photo.setAttribute('aria-hidden','true');
+        const picked=[],seen=new Set();
+        const add=p=>{if(!p||seen.has(p.id)||!retailReady(p)||!D.matches(p,collection.category))return;seen.add(p.id);picked.push(p);};
+        for(const regex of collection.wanted)add(READY.find(p=>regex.test(p.name)&&D.matches(p,collection.category)));
+        for(const p of READY){if(picked.length>=3)break;add(p);}
+        for(const p of picked.slice(0,3)){const img=document.createElement('img');img.src=displayedImage(p);img.alt='';img.loading='lazy';img.onerror=()=>img.remove();photo.append(img);}
+        const name=document.createElement('strong');name.textContent=collection.title;
+        const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');
+        const caption=document.createElement('div');caption.className='xp-superstore-caption';caption.append(name,arrow);
+        tile.append(photo,caption);shopFloor.append(tile);
       }
     }
 
