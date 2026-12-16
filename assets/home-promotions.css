@@ -1,0 +1,29 @@
+/* Xpress compact homepage promotions — shared by the storefront and installed app. */
+.xp-home-ads{--ad-blue:#0b4ea5;--ad-height:264px;position:relative;margin-block:16px 12px;color:#fff;font-family:inherit;box-sizing:border-box}
+.xp-home-ads *{box-sizing:border-box}
+.xp-home-ads .ad-stage{position:relative;height:var(--ad-height);overflow:hidden;border-radius:14px;background:var(--ad-blue);isolation:isolate}
+.xp-home-ads .ad-slide{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;isolation:isolate;background:linear-gradient(110deg,#10468f,#1266c9);padding:24px 32px 45px}
+.xp-home-ads [hidden]{display:none!important}
+.xp-home-ads .ad-overview{background:#0752b2}
+.xp-home-ads .ad-overview .ad-photo{height:100%;width:auto;max-width:100%;object-fit:cover;object-position:right center;position:absolute;inset:0 0 0 auto;z-index:-2}
+.xp-home-ads .ad-overview:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#104b9d 0%,#104b9d 36%,rgba(16,75,157,.88) 45%,transparent 72%);pointer-events:none}
+.xp-home-ads .ad-copy{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:relative;z-index:1;max-width:58%}
+.xp-home-ads .ad-title{color:#fff;font-size:clamp(28px,3.5vw,44px);font-weight:650;line-height:1.06;letter-spacing:-.035em;margin:0;max-width:100%;overflow-wrap:normal}
+.xp-home-ads .ad-label{font-size:13px;line-height:1.2;color:#e2efff;margin:0;font-weight:500}
+.xp-home-ads a.ad-link{display:inline-flex;align-items:center;justify-content:center;color:#104b9d!important;background:#fff;font-size:14px;line-height:1.2;text-decoration:none;font-weight:650;padding:11px 15px;border-radius:7px;white-space:normal}
+.xp-home-ads a.ad-link:hover{background:#e6f1ff}
+.xp-home-ads .ad-product-photo{position:absolute;inset:14px 20px 38px auto;width:42%;display:grid;place-items:center;background:#fff;border-radius:11px;overflow:hidden;z-index:-1}
+.xp-home-ads .ad-product-photo img{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;padding:10px}
+.xp-home-ads .ad-grocery{background:linear-gradient(110deg,#0f519b,#2785d6)}
+.xp-home-ads .ad-tech{background:linear-gradient(110deg,#0c2d58,#145caa)}
+.xp-home-ads .ad-home{background:linear-gradient(110deg,#0c4b8f,#277cc0)}
+.xp-home-ads .ad-controls{position:absolute;z-index:2;bottom:6px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none}
+.xp-home-ads .ad-controls button{pointer-events:auto;display:grid;place-items:center;width:28px;height:28px;padding:0;background:#092e65c9;border:1px solid #ffffff40;color:white;cursor:pointer;border-radius:50%;line-height:1;font:inherit;font-size:17px}
+.xp-home-ads .ad-controls .ad-dot{width:24px;height:28px;background:transparent;border:0}
+.xp-home-ads .ad-dot:after{content:"";width:7px;height:7px;border-radius:50%;background:#ffffff83}
+.xp-home-ads .ad-dot[aria-current=true]:after{background:white;width:15px;border-radius:5px}
+.xp-home-ads :focus-visible{outline:3px solid #ffdb8e;outline-offset:2px}
+.xp-app .xp-home-ads{--ad-height:220px;margin-block:0 12px}
+@media(max-width:700px){.xp-home-ads,.xp-app .xp-home-ads{--ad-height:184px;margin-block:10px 8px}.xp-home-ads .ad-slide{padding:15px 14px 38px}.xp-home-ads .ad-copy{max-width:55%;gap:7px}.xp-home-ads .ad-title{font-size:clamp(21px,5.5vw,29px);line-height:1.08}.xp-home-ads .ad-label{font-size:11px}.xp-home-ads a.ad-link{font-size:12px;padding:8px 9px}.xp-home-ads .ad-overview .ad-photo{max-width:88%;object-fit:cover;object-position:75% center}.xp-home-ads .ad-overview:after{background:linear-gradient(90deg,#104b9d 0%,#104b9d 22%,rgba(16,75,157,.83) 40%,transparent 72%)}.xp-home-ads .ad-product-photo{inset:10px 10px 36px auto;width:42%}.xp-home-ads .ad-product-photo img{padding:7px}.xp-home-ads .ad-controls{bottom:4px;gap:4px}.xp-home-ads .ad-controls button{width:27px;height:27px}.xp-home-ads .ad-controls .ad-dot{width:21px}}
+@media(max-width:350px){.xp-home-ads,.xp-app .xp-home-ads{--ad-height:190px}.xp-home-ads .ad-title{font-size:20px}.xp-home-ads .ad-copy{max-width:57%}}
+@media(prefers-reduced-motion:reduce){.xp-home-ads *{scroll-behavior:auto!important}}
