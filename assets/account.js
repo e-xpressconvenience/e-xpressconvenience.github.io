@@ -15,6 +15,19 @@
   let me,mode,tab='Overview',busy=false,epoch=0,edition,products={},currentId;
   const recovery=window.XPSession.recovery;
   const joinAs=({'#name':'customer','#merchant':'merchant','#rider':'rider'})[location.hash];
+  // The URL only labels the form. Dashboard permissions come from account().
+  const signInAs=/^#signin-(customer|merchant|rider|admin)$/.exec(location.hash)?.[1];
+  const roleNames={customer:'Customer',merchant:'Merchant',rider:'Rider',admin:'Admin'};
+  const registrationTitles={customer:'Create a customer account',merchant:'Register as a merchant',rider:'Register as a rider'};
+  const accountIntro={
+    customer:'Check your order history and follow your deliveries in one place. You can also shop as a guest.',
+    merchant:'Manage stock and review sales at your approved shop.',
+    rider:'Set your availability and manage your deliveries.',
+    admin:'Only approved Xpress administrators can access admin tools.'
+  };
+  const intro=$('welcome').querySelector('.intro');
+  const description=intro.querySelector('p'),defaultIntro=description.textContent;
+  if(signInAs && signInAs!=='admin') $('kind').value=signInAs;
   const tabs={admin:['Overview','People','Shops','Website','Orders'],merchant:['Overview','Sales','Orders'],rider:['Overview','Orders'],customer:['Overview','Orders','Partner access']};
   function flash(msg='',bad=false){
     $('alert').textContent=msg;$('alert').hidden=!msg;$('alert').className=bad?'problem':'';
@@ -36,16 +49,25 @@
     mode=view;me=null;currentId=null;epoch++;panel.replaceChildren();$('tabs').replaceChildren();
     edition=null;products={};$('dashboard').hidden=true;$('welcome').hidden=false;
     const signup=view==='signup',forgot=view==='forgot',update=view==='update';
-    $('modes').hidden=update;$('registration').hidden=!signup;$('fullName').required=signup;
+    $('modes').hidden=update||(signInAs==='admin'&&!forgot);$('registration').hidden=!signup;$('fullName').required=signup;
     $('passbox').hidden=forgot;$('password').required=!forgot;$('emailbox').hidden=update;$('email').required=!update;
     $('password').value='';$('password').minLength=signup||update?8:1;$('password').autocomplete=signup||update?'new-password':'current-password';
     $('password').placeholder=signup||update?'8 or more characters':'';
-    $('reset').hidden=view!=='login';$('heading').textContent=({signup:'Create your account',login:'Welcome back',forgot:'Reset your password',update:'Choose a new password'})[view];
+    $('reset').hidden=view!=='login';$('heading').textContent=({login:signInAs?roleNames[signInAs]+' sign in':'Welcome back',forgot:'Reset your password',update:'Choose a new password'})[view]||'';
+    $('modes').querySelector('[data-mode="signup"]').hidden=signInAs==='admin';
     $('continue').textContent=({signup:'Create account',login:'Sign in',forgot:'Send reset email',update:'Save password'})[view];
     for(const el of $('modes').children)el.setAttribute('aria-pressed',String(el.dataset.mode===view));
     $('kind').onchange();flash(notice);
   }
-  $('kind').onchange=()=>{$('business').required=mode==='signup'&&$('kind').value==='merchant';$('branch-name').hidden=!$('business').required};
+  $('kind').onchange=()=>{
+    const kind=$('kind').value;
+    $('business').required=mode==='signup'&&kind==='merchant';
+    $('branch-name').hidden=!$('business').required;
+    if(mode==='signup')$('heading').textContent=registrationTitles[kind];
+    const role=mode==='signup'?kind:signInAs;
+    description.textContent=accountIntro[role]||defaultIntro;
+    intro.querySelector('.aside').hidden=role==='admin'||role==='customer'||mode==='forgot'||mode==='update';
+  };
   for(const el of $('modes').children)el.onclick=()=>auth(el.dataset.mode);
   $('reset').onclick=()=>auth('forgot');
   async function run(fn){

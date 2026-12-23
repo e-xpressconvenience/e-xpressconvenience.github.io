@@ -86,3 +86,39 @@ test('Website settings update text and exact SKU only',async t=>{
  assert.equal(w.document.querySelector('h1').textContent,'New <b>title</b>');assert.equal(w.document.querySelector('b'),null);
  assert.equal(w.XpressDelivery.products[0].priceMinor,899);assert.equal(w.XpressDelivery.products[1].priceMinor,undefined);
 });
+
+test('The homepage separates shopping, registration and sign in',async t=>{
+  const home=new JSDOM(file('index.html'),{url:'https://example.test/'});
+  t.after(()=>home.window.close());
+  const doc=home.window.document,menu=doc.getElementById('xp-left-drawer');
+  assert.equal(doc.querySelector('#xp-left-toggle + .ec-brand').getAttribute('href'),'index.html');
+  const has=path=>menu.querySelector('a[href="'+path+'"]');
+  assert.ok(has('products.html'));assert.ok(has('account.html'));
+  for(const hash of ['name','merchant','rider'])assert.ok(has('account.html#'+hash));
+  assert.equal(has('account.html#admin'),null);
+  for(const role of ['customer','merchant','rider','admin']){
+    const url=has('account.html#signin-'+role);
+    const f=fixture(null,'account.html',url.hash);t.after(f.close);await tick();
+    assert.equal(f.by('heading').textContent.toLowerCase(),role+' sign in');
+    assert.ok(f.by('registration').hidden&&f.by('dashboard').hidden);
+    if(role!=='admin'){
+      f.doc.querySelector('[data-mode=signup]').click();
+      assert.equal(f.by('kind').value,role);
+      assert.equal(f.by('business').required,role==='merchant');
+    }else{
+      assert.ok(f.doc.querySelector('[data-mode=signup]').hidden);
+      f.by('reset').click();assert.ok(!f.by('modes').hidden);
+      f.doc.querySelector('[data-mode=login]').click();
+      assert.equal(f.by('heading').textContent,'Admin sign in');
+    }
+  }
+});
+test('A sign-in link never changes permissions',async t=>{
+  for(const role of ['customer','merchant','rider','admin']){
+    const f=fixture(role,'account.html',role==='admin'?'#signin-customer':'#signin-admin');
+    t.after(f.close);await tick();
+    assert.equal(!!f.doc.querySelector('[data-do="Website"]'),role==='admin');
+    assert.equal(!!f.doc.querySelector('a[href="operations.html#rider"]'),role==='rider');
+    assert.equal(!!f.doc.querySelector('a[href="stock.html"]'),['admin','merchant'].includes(role));
+  }
+});
