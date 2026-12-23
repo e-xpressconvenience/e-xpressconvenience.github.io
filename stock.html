@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#124ac4">
+<title>Stock desk · Xpress Convenience</title>
+<link rel="stylesheet" href="assets/stock.css">
+<script defer src="assets/stock-match.js"></script>
+<script defer src="assets/stock-api.js"></script>
+<script defer src="assets/stock.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<img src="assets/xpress-blue-logo.png" alt="Xpress Convenience">
+<span id="badge">Staff access</span><button id="logout" class="quiet" hidden>Sign out</button>
+</div></header>
+<main class="wrap">
+<form id="auth" method="post" hidden class="panel">
+<h1>Stock desk</h1><p>Sign in with the account assigned to your shop.</p>
+<label>Email<input name="email" type="email" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="primary">Sign in</button>
+</form>
+<div id="notice" role="status" hidden></div>
+<div id="desk" hidden>
+<div class="top">
+<div><small id="location"></small><h1>Stock desk</h1></div>
+<div id="views" hidden class="switch"><button data-view="xpress">Xpress team</button><button data-view="merchant">Shop counter</button></div>
+<label id="branches" hidden>Branch<select id="branch"></select></label>
+</div>
+<p id="practice" hidden>Try reserving the last Ginger Smash, then switch to the shop counter and try to sell it.</p>
+<p id="allocated" hidden>These units are set aside for Xpress. Keep them separate from counter stock.</p>
+<div class="summary">
+<div><span>On hand</span><strong id="total">0</strong></div>
+<div><span>Reserved</span><strong id="held">0</strong></div>
+<div><span>Available</span><strong id="free">0</strong></div>
+</div>
+<div class="columns">
+<section class="panel catalogue">
+<div class="row"><h2>Inventory</h2><button id="sync" class="quiet">Refresh</button></div>
+<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="search" placeholder="Product name or item code" type="search" aria-label="Find a product or enter its item code"></label>
+<div id="listing"></div>
+<p class="fine" id="updated"></p>
+</section>
+<div class="right">
+<section class="panel" id="edit">
+<div class="row"><small id="activeLabel"></small><span id="state"></span></div>
+<div class="row"><h2 id="name"></h2><button class="quiet" id="pick" type="button">Choose item</button></div><p id="description"></p>
+<div class="metrics"><div><b id="physical"></b> on hand</div><div><b id="reserved"></b> held</div><div><b id="available"></b> free</div></div>
+<details id="importer" hidden>
+<summary>Match a WhatsApp quote</summary>
+<p class="fine">Paste only the section from “Stock ref” to “End stock list”. Check each item against the customer's request before reserving.</p>
+<textarea id="quote" placeholder="Stock ref XP-…" maxlength="32000" aria-label="Stock list" rows="4"></textarea>
+<button class="quiet" id="match" type="button">Find matching items</button>
+</details><form id="action">
+<label id="typeLabel">Action<select id="type"></select></label>
+<label id="refLabel">Order or receipt reference<input id="ref" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9_.\/:\-]{0,79}" autocomplete="off" required></label>
+<div class="row step"><label for="qty" id="qtyTitle">Quantity</label>
+<div><button type="button" id="minus" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" max="1000000" inputmode="numeric" required value="1"><button type="button" id="plus" aria-label="Increase quantity">+</button></div></div>
+<div class="row" id="extras"><button type="button" id="add" class="quiet">Add another item</button><button type="button" class="quiet" id="clear">Clear</button></div>
+<div id="basket"></div>
+<button class="primary" id="submit" type="submit">Reserve stock</button>
+<p id="hint" class="fine"></p>
+</form>
+<div role="status" id="feedback" hidden></div>
+</section>
+<section class="panel"><div class="row"><h2>Active holds</h2><span id="holdCount"></span></div><div id="holds"></div></section>
+</div>
+<section class="panel trail"><h2>Recent activity</h2><div id="history"></div></section>
+</div>
+</div>
+</main>
+</body></html>

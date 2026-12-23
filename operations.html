@@ -25,6 +25,7 @@
 <div><span class="eyebrow" style="color:var(--teal)">Delivery Centre accounts</span><h2 style="margin:4px 0">Choose your dashboard</h2><p class="muted" style="margin:0">Customers, bicycle delivery riders and administrators each have their own dashboard.</p></div>
 <div class="role-buttons">
 <button class="tab active" data-tab="customer">🛒 Customer Dashboard</button>
+<a class="tab" href="stock.html">Stock desk</a>
 <button class="tab" data-tab="rider">🚲 Rider Dashboard</button>
 <button class="tab" data-tab="admin" id="adminTab" style="display:none">⚙️ Admin Dashboard</button>
 </div>
@@ -36,7 +37,7 @@
 <button class="button secondary" id="locate">Use my current location</button>
 <div class="status" id="locationStatus">Location not selected yet.</div></div>
 <div class="card"><h2>Delivery estimate</h2><div class="eta" id="eta">—</div><p class="muted">The request is dispatched live. Road distance, delivery fee and ETA can be added when routing is connected.</p>
-<div class="notice">The browser can provide GPS coordinates after customer permission. Road distance and ETA require a routing service; GPS straight-line distance alone is not a delivery ETA.</div><button class="button" id="createOrder" style="margin-top:14px">Create delivery request</button><div class="status" id="orderStatus" role="status">No delivery request created yet.</div></div>
+<div class="notice">The browser can provide GPS coordinates after customer permission. Road distance and ETA require a routing service; GPS straight-line distance alone is not a delivery ETA.</div><p class="muted">This legacy request books transport only. It does not reserve products. For shop orders, request a quote through your <a href="checkout.html">basket</a> and wait for Xpress to confirm stock.</p><button class="button" id="createOrder" style="margin-top:14px">Create delivery request</button><div class="status" id="orderStatus" role="status">No delivery request created yet.</div></div>
 </div>
 <div class="card" style="margin-top:20px"><h2>Checkout delivery flow</h2><div class="timeline">
 <div><b>1. Basket confirmed</b><span class="small">Customer reviews items and quantity.</span></div>
@@ -138,7 +139,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
  },0);
 });
 
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',async()=>{
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',async()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
@@ -164,7 +165,7 @@ async function createLiveOrder(){
   const basket=JSON.parse(localStorage.getItem('express-convenience-basket-v1')||'{}');
   if(!basket || typeof basket!=='object' || !Object.keys(basket).length){document.getElementById('orderStatus').textContent='Your basket is empty. Add products before creating a live delivery request.';return;}
   const names={bread:'White bread',eggs:'Eggs',sausages:'Russian sausages',drinks:'Soft drinks',snacks:'Chocolate biscuits',tissue:'Household tissue'};
-  const items=Object.entries(basket).map(([product_id,quantity])=>({product_id,product_name:names[product_id]||product_id,quantity:Number(quantity)||1}));
+  const items=Object.entries(basket).map(([product_id,quantity])=>({product_id,name:names[product_id]||product_id,product_name:names[product_id]||product_id,quantity:Number(quantity)||1}));
   const {data,error}=await supabaseClient.rpc('create_checkout_order',{p_items:items,p_address:address||'GPS location provided',p_notes:'Created from Delivery Centre',p_lat:currentLocation?.lat||null,p_lng:currentLocation?.lng||null,p_accuracy:currentLocation?.accuracy||null,p_payment_method:'manual_wallet_transfer'});
   if(error){document.getElementById('orderStatus').textContent=error.message;return;}
   const row=Array.isArray(data)?data[0]:data;
