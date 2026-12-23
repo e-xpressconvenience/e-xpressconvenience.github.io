@@ -1,5 +1,6 @@
-(() => {
+(async () => {
   "use strict";
+  await window.xpStoreReady;
   const KEY = "express-convenience-basket-v1";
   const LOCATION_KEY = "express-convenience-delivery-location-v1";
   const D = window.XpressDepartments;
@@ -170,7 +171,7 @@
       const pic=document.createElement('a');pic.href='product.html?id='+encodeURIComponent(p.id);pic.className='item-image';pic.setAttribute('aria-label','View '+p.name);const image=document.createElement('img');image.src=p.images?.[0]||p.image;image.alt=p.photoStatus==='reference'?'Category illustration; exact product photo pending':p.displayName||p.name;image.loading='lazy';image.width=image.height=300;image.onerror=()=>card.remove();pic.append(image);
       const copy=document.createElement('div');copy.className='item-copy';const tag=document.createElement('span');tag.className='item-tag';tag.textContent=D.label(p.category);const title=document.createElement('h3');const titleLink=document.createElement('a');titleLink.href=pic.href;titleLink.textContent=p.displayName||p.name;title.append(titleLink);
       const note=document.createElement('p');const fresh=Number.isSafeInteger(p.priceMinor)&&p.priceMinor>0;note.textContent=p.priceStatus==='quote_required'?'Sourced on request · stock and delivery to confirm':p.coldChain?'Fresh · handling to confirm':p.bulky?'Large item · delivery quoted':'Sourced to order';
-      const bottom=document.createElement('div');bottom.className='item-bottom';const price=document.createElement('span');price.className='price-label';price.textContent=fresh?(p.variantCount>1?'From M ':'Indicative M ')+(p.priceMinor/100).toLocaleString('en-ZA',{minimumFractionDigits:0,maximumFractionDigits:0}):p.referencePriceMinor>0?'Retailer R '+(p.referencePriceMinor/100).toFixed(2):'Request price';const add=document.createElement('a');add.className='button';add.href=pic.href;add.textContent='View product';
+      const bottom=document.createElement('div');bottom.className='item-bottom';const price=document.createElement('span');price.className='price-label';price.textContent=fresh?(p.variantCount>1?'From M ':'Indicative M ')+(p.priceMinor/100).toLocaleString('en-ZA',{minimumFractionDigits:0,maximumFractionDigits:2}):p.referencePriceMinor>0?'Retailer R '+(p.referencePriceMinor/100).toFixed(2):'Request price';const add=document.createElement('a');add.className='button';add.href=pic.href;add.textContent='View product';
       bottom.append(price,add);copy.append(tag,title);if(p.unitLabel){const unit=document.createElement('small');unit.className='product-unit';unit.textContent=p.unitLabel;copy.append(unit);}const family=window.XpressProductModel.variants(p,PRODUCTS);if(family.length>1){const options=document.createElement('a');options.href=pic.href;options.className='product-options';options.textContent=(M.iphoneModel(p)?family.filter(x=>M.variantParts(x).color).length:family.length)+' options · choose colour, capacity and price';copy.append(options);}else if(p.optionLabel){const options=document.createElement('a');options.href=pic.href;options.className='product-options';options.textContent='Choose size / shade preferences';copy.append(options);}copy.append(note,bottom);card.append(pic,copy);card.addEventListener('click',e=>{if(!e.target.closest('a,button,input,select'))location.href=pic.href;});return card;
     }
     

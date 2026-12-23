@@ -1,14 +1,14 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), api=window.stockAPI;
-const practice=!!api.practice, fmt=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Maseru'});
+const fmt=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Maseru'});
 const actions={hold:'Reserve for Xpress',sale:'Counter sale',count:'Update stock count',confirm:'Complete sale',cancel:'Release hold'};
 const events={hold:'Reserved',count:'Counted',sale:'Counter sale',confirm:'Xpress sale',cancel:'Released'};
 const pending=new Map();
-let userView='xpress',shops=[],shop,sku,revision,active=false,busy=false,reading=false,serverAt,offset=0;
+let shops=[],shop,sku,revision,active=false,busy=false,reading=false,serverAt,offset=0;
 const get=code=>shop.items.find(i=>i.sku===code);
 const free=i=>i.review?0:Math.max(0,i.qty-i.held);
-const role=()=>practice?userView:shop.duty;
+const role=()=>shop.duty;
 const code=()=>crypto.randomUUID().slice(0,12).toUpperCase();
 function node(tag,value,cls){
   const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;
@@ -36,7 +36,7 @@ function setForm(){
   const kind=$('type').value,count=kind==='count';
   pending.clear();renderBasket();revision=get(sku)?.version;
   $('refLabel').hidden=count;$('ref').required=!count;
-  $('ref').value=(practice||count)?(count?'COUNT-':kind==='hold'?'XP-':'POS-')+code():'';
+  $('ref').value=count?'COUNT-'+code():'';
   $('ref').placeholder=kind==='hold'?'Use the Xpress quote reference':'Use a unique till receipt number';
   $('qty').min=count?'0':'1';$('qty').value=count?'':'1';$('qtyTitle').textContent=count?'Physical count':'Quantity';
   $('extras').hidden=count||shop.items.length<2;
@@ -49,8 +49,7 @@ function populate(){
   pending.clear();
   $('location').textContent=shop.name;
   $('allocated').hidden=shop.mode!=='allocated';
-  $('badge').textContent=practice?'Practice mode':role()==='xpress'?'Xpress team':'Shop counter';
-  for(const el of document.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',String(el.dataset.view===role()));
+  $('badge').textContent=role()==='xpress'?'Xpress team':'Shop counter';
   $('importer').hidden=role()!=='xpress';$('quote').value='';
   const allowed=[...(role()==='xpress'?['hold']:[]),...(shop.mode==='shared'?['sale']:[]),'count'];
   $('type').replaceChildren(...allowed.map(a=>new Option(actions[a],a)));
@@ -69,7 +68,7 @@ function list(){
   for(const i of filtered){
     const btn=node('button','','product'),title=node('span','');
     title.append(node('strong',i.label),node('span',i.variant+' · '+i.sku,'muted'));
-    if(!practice)title.append(node('span',i.product,'code'));
+    title.append(node('span',i.product,'code'));
     const availability=i.review?'Check count':!i.fresh?'Count due':!free(i)?(i.held?'Held':'Sold out'):free(i)+' free';
     btn.append(title,node('em',availability,i.review||!free(i)||!i.fresh?'out':''));
     btn.setAttribute('aria-pressed',String(i.sku===sku));btn.onclick=()=>select(i.sku);root.append(btn);
@@ -93,7 +92,7 @@ function paint(){
     $('state').textContent=item.review?'Sales paused':!item.fresh?'Count due':free(item)===1?'Last unit':free(item)>0?'In stock':item.held?'Reserved':'Sold out';
   }
   list();
-  $('updated').textContent=practice?'Sample quantities only. Reset to start over.':'Last checked at '+fmt(serverAt)+' · Maseru time';
+  $('updated').textContent='Last checked at '+fmt(serverAt)+' · Maseru time';
   $('holdCount').textContent=shop.holds.length;$('holds').replaceChildren();
   for(const h of shop.holds){
     const row=node('div','');row.append(node('strong',h.ref));
@@ -124,7 +123,7 @@ async function refresh(initial=false){
   reading=true;
   try{
     const snapshot=await api.read();shops=snapshot.shops;serverAt=snapshot.at;offset=Date.parse(serverAt)-Date.now();
-    if(!shops.length){$('desk').hidden=true;shop=null;active=false;say('notice','This account has no assigned branch. Contact the Xpress owner to arrange access.');return}
+    if(!shops.length){$('auth').hidden=false;$('desk').hidden=true;shop=null;active=false;say('notice','This account has no assigned branch. Contact the Xpress owner to arrange access.');return}
     const old=shop;shop=shops.find(s=>s.id===shop?.id)||shops[0];
     $('branches').hidden=shops.length<2;
     $('branch').replaceChildren(...shops.map(s=>new Option(s.name,s.id)));$('branch').value=shop.id;
@@ -150,7 +149,7 @@ async function submit(action,ref,lines){
       result(ref+' already recorded as '+out.state+'. No new stock change. Do not issue goods twice.',true);return;
     }
     const message=out.review?'Count saved. Stock is short. Pause sales and resolve the active holds.':
-       out.state==='held'?'Reserved until '+fmt(out.expires)+'. '+(practice?'Switch to Shop counter to test the same stock.':'Set the units aside.'):
+       out.state==='held'?'Reserved until '+fmt(out.expires)+'. '+'Set the units aside.':
        out.state==='cancelled'?'Hold released.':out.state==='counted'?'Physical count saved.':'Sale recorded once.';
     result(message+' · '+ref,!!out.review);
   }catch(e){
@@ -189,22 +188,15 @@ $('action').onsubmit=e=>{
   e.preventDefault();const a=$('type').value;const ref=$('ref').value.trim();
   const lines=new Map(pending);
   lines.set(sku,{sku,qty:Number($('qty').value),...(a==='count'?{version:revision}:{})});
-  if(practice && lines.size>1 && !window.confirm('Continue with these items?\n'+[...lines.values()].map(l=>l.qty+' × '+l.sku).join('\n')))return;
-  if(!practice&&!window.confirm(actions[a]+' · '+shop.name+'\n'+[...lines.values()].map(l=>l.qty+' × '+l.sku).join('\n')+'\nReference '+ref+'?'))return;
+  if(!window.confirm(actions[a]+' · '+shop.name+'\n'+[...lines.values()].map(l=>l.qty+' × '+l.sku).join('\n')+'\nReference '+ref+'?'))return;
   submit(a,ref,Array.from(lines.values()));
 };
-$('logout').onclick=async()=>{active=false;$('desk').hidden=true;await api.logout();location.reload()};
-$('auth').onsubmit=async e=>{
-  e.preventDefault();const f=e.target;const button=f.querySelector('button');button.disabled=true;
-  try{await api.login(f.elements.email.value.trim(),f.elements.password.value);f.hidden=true;$('logout').hidden=false;await refresh(true)}
-  catch{say('notice','Unable to sign in. Check your connection and account details.',true)}
-  finally{f.elements.password.value='';button.disabled=false}
+$('logout').onclick=async()=>{
+  active=false;$('desk').hidden=true;
+  try{await api.logout()}catch{say('notice','Could not sign out. Reconnect and try again.',true)}
 };
-if(practice){
-  $('views').hidden=$('practice').hidden=$('logout').hidden=false;$('logout').textContent='Reset';
-  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{userView=b.dataset.view;populate()};
-  refresh(true);
-}else $('auth').hidden=false;
+$('logout').hidden=false;
+refresh(true);
 setInterval(()=>{
   if(!active||busy||reading||document.hidden)return;
   if(Date.now()+offset-Date.parse(serverAt)>=15000||shop.holds.some(h=>Date.parse(h.expires)<=Date.now()+offset))refresh();

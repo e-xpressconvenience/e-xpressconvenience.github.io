@@ -10,6 +10,9 @@ const icons={home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',shop:'<rect x="3" 
 const icon=n=>'<svg aria-hidden="true" class="xp-icon" viewBox="0 0 24 24">'+icons[n]+'</svg>';
 const head=document.createElement('header');head.className='xp-header';head.innerHTML='<a class="xp-brand" href="app.html" aria-label="Xpress Convenience app home"><img src="assets/app-icon.svg" alt=""><span>Xpress<small>CONVENIENCE</small></span></a><div class="xp-header-actions"><a class="xp-home-shortcut" href="app.html" aria-label="Return to app home">'+icon('home')+'<span>Home</span></a><a class="xp-header-action" href="https://wa.me/26663540048" aria-label="Contact Xpress">'+icon('help')+'</a></div>';
 document.body.prepend(head);
+if(window.xpContact){
+ const contact=head.querySelector('a[href^="https://wa.me/"]');if(contact)contact.href='https://wa.me/'+window.xpContact;
+}
 const nav=document.createElement('nav');nav.className='xp-nav';nav.setAttribute('aria-label','App navigation');
 const tabs=[['home','Home','app.html'],['shop','Shop','products.html?app=1'],['cart','Basket','checkout.html?app=1'],['orders','Orders','app.html#orders'],['account','Account','account.html?app=1']];
 for(const [id,label,href] of tabs){const a=document.createElement('a');a.href=href;a.dataset.tab=id;a.innerHTML=icon(id)+'<span>'+label+'</span>'+(id==='cart'?'<span class="xp-count" data-cart-count>0</span>':'');nav.append(a);}

@@ -4,38 +4,17 @@ The Stock desk is for approved staff at a physical branch. Xpress and a merchant
 
 ## Before taking orders
 
-1. Agree on the branch, the Xpress operator and the merchant staff. Verify each Supabase Auth user ID through a trusted channel. Membership is assigned in the database. A customer profile, admin label or self-selected role grants no inventory rights.
+1. Ask each staff member to register their own account and confirm their email. An administrator verifies the applicant independently before granting access under **People**. See [Account access](account-access.md).
 2. Choose **shared** only if every register can wait for the stock decision, or the cashier will use the phone screen before payment. Choose **allocated** for delayed feeds, offline tills and shops that cannot check each sale. Physically label and separate the allocated units. Only count those units in the Stock desk. Allocated stock cannot be sold using the counter action.
 3. Confirm the local SKU, exact pack or size, Xpress product ID and label. Use the exact catalogue ID, never a search group. Use `standard` for products without a selectable option. For selectable options use the customer's exact agreed variant, such as `UK 7`. Keep separate sizes and colours separate. Do not reuse codes for different goods.
-4. Use the database setup below. The operator signs in at `stock.html`. The shop counts physical units including units in open holds. An approved count is required before the first online reservation, and again after 24 hours. Use a new count after verified deliveries, returns or write-offs.
+4. Under **Shops**, create the branch, link the SKU and enter the agreed price. Under **People**, select the correct branch for each merchant before approval. The operator opens **Stock Desk** from **My account**. The shop counts physical units including units in open holds. An approved count is required before the first online reservation, and again after 24 hours. Use a new count after verified deliveries, returns or write-offs.
 5. Run a last-unit test with the shop before enabling real sales. Verify that the second channel refuses, a cancelled hold restores availability, a repeated receipt deducts once and a disconnected register stops. Use a dedicated test branch in a staging environment for rehearsal.
 
-### Database setup for the owner
+### Technical setup
 
-The SQL migration in this branch is already installed on the Xpress project. For another Supabase environment, review/apply the stock migration once, change only the public project URL and publishable key in `assets/stock-api.js`, and verify this project's grants. Keep the private schema out of PostgREST. All five tables use RLS with no client policies by design. Client access goes through two authenticated RPCs. Do not grant direct table access.
+Apply both repository migrations in date order to an environment with the original Xpress delivery schema. Keep the private schemas out of PostgREST. The public website has only the project URL and publishable key. Account, stock and sales records have no direct client access in the private schemas. Use the authenticated RPCs. Avoid assigning the same shop twice.
 
-Run the following only in a trusted database console after replacing every example value. Keep actual IDs, branch data, access tokens and credentials outside the repository.
-
-```sql
-begin;
-do $setup$
-declare
-  branch uuid;
-  operator_id uuid := '<verified Xpress auth UUID>';
-  merchant_id uuid := '<verified shop auth UUID>';
-begin
-  insert into xpress_stock.shops(name,mode)
-    values ('<branch name>', 'allocated') returning id into branch;
-  insert into xpress_stock.members(shop_id,staff_id,duty)
-    values (branch,operator_id,'xpress'),(branch,merchant_id,'merchant');
-  insert into xpress_stock.items(shop_id,sku,product_id,variant,label,enabled)
-    values (branch,'<merchant sku>','<Xpress catalogue id>','standard','<name and pack>',true);
-  update xpress_stock.shops set active=true where id=branch;
-end $setup$;
-commit;
-```
-
-The mode in this example is allocated. Use shared only after checking the pre-sale workflow. A connected register needs a dedicated verified account with duty `till` at that branch. The till can submit physical counts and sales. Only Xpress staff can reserve, complete and release Xpress orders. All actors must have an active assignment. Disable access by removing that assignment. Resolve outstanding holds before disabling a branch or SKU. Never use a service key on a device.
+A connected register needs a dedicated verified account with duty `till` assigned at that branch by a trusted database administrator. The till can submit physical counts and sales. Only Xpress staff can reserve, complete and release Xpress orders. All actors must have an active assignment. Resolve outstanding holds before disabling a branch or SKU. Never use a service key on a device.
 
 ## Staff workflow
 

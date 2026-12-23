@@ -1,5 +1,6 @@
-(() => {
+(async () => {
 'use strict';
+  await window.xpStoreReady;
 const D=window.XpressDepartments,E=window.XpressDelivery,M=window.XpressProductModel;
 const key='express-convenience-basket-v1',historyKey='xpress-quote-history-v1';
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch{return f;}};

@@ -1,5 +1,6 @@
-(() => {
+(async () => {
  'use strict';
+  await window.xpStoreReady;
  const M=window.XpressProductModel,D=window.XpressDepartments,KEY='express-convenience-basket-v1',SIZE='xpress-requested-sizes-v1';
  const products=window.XpressDelivery.products.map(p=>({...p,...window.XpressProductDetails?.[p.id],category:D.classify(p)}));
 

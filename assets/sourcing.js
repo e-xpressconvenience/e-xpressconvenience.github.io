@@ -22,6 +22,6 @@
  const link=$('source-url')?.value.trim()||'';
  if(link&&!/^https?:\/\//i.test(link)){ $('source-error').textContent='Please use a full http:// or https:// product URL.';$('source-error').hidden=false;return; }
  const text=['Hi Xpress, please help source this request.','Department: '+$('source-category').selectedOptions[0].text,'Product / list: '+item,'Product / Facebook listing: '+(link||'Not provided'),'Specifications: '+specs,'Condition: '+$('source-condition').value,'Maximum total budget including delivery: '+($('source-budget').value?'M'+Number($('source-budget').value).toFixed(2):'Please quote'),'Preferred shop / seller: '+($('source-store').value.trim()||'Please check suitable sourcing options'),'Delivery area: '+area,'Requested timing (not confirmed): '+($('source-deadline').value.trim()||'Flexible; please confirm a window'),'Alternatives: '+($('source-alternatives').checked?'You may suggest alternatives; obtain my approval before substituting.':'Please quote the exact request; ask before any change.'),...(existing.length?['','Include this catalogue basket:',...existing]:[]),'','Please confirm availability, item condition, product prices, sourcing charges, delivery charge, total, relevant return/warranty terms and a feasible delivery window before I pay.'].join('\n');
- window.location.href='https://wa.me/26663540048?text='+encodeURIComponent(text);
+ window.location.href='https://wa.me/'+(window.xpContact||'26663540048')+'?text='+encodeURIComponent(text);
  });
 })();

@@ -1,5 +1,6 @@
-(() => {
+(async () => {
  'use strict';
+ await window.xpStoreReady;
  if(document.body.dataset.page!=='checkout')return;
  const engine=window.XpressDelivery, products=engine.products;
  const SIZES='xpress-requested-sizes-v1', SUBS='xpress-substitutions-v1';
@@ -28,7 +29,7 @@
      const row=document.createElement('div');row.className='cart-line';
      const img=document.createElement('img');img.src=product.image;img.alt='';img.width=66;img.height=66;
      const detail=document.createElement('div'),name=document.createElement('strong'),note=document.createElement('small'),remove=document.createElement('button');
-     name.textContent=product.name;note.textContent=product.priceMinor>0?'Indicative M '+(product.priceMinor/100).toFixed(0)+' each · confirm before payment':'Product price and sourcing to be confirmed';remove.textContent='Remove';remove.className='remove';remove.type='button';remove.setAttribute('aria-label','Remove '+product.name+' from basket');remove.onclick=()=>change(product.id,-cart[product.id]);detail.append(name,note,remove);
+     name.textContent=product.name;note.textContent=product.priceMinor>0?'Indicative M '+(product.priceMinor/100).toFixed(2)+' each · confirm before payment':'Product price and sourcing to be confirmed';remove.textContent='Remove';remove.className='remove';remove.type='button';remove.setAttribute('aria-label','Remove '+product.name+' from basket');remove.onclick=()=>change(product.id,-cart[product.id]);detail.append(name,note,remove);
      if(product.optionLabel||product.category==='sneakers'){
        const label=document.createElement('label');label.textContent=product.optionLabel||'Requested size(s)';label.className='size-label';const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder=product.category==='sneakers'?'e.g. UK 7; or 1 × UK 7, 1 × UK 8':'Enter size, shade or finish; we will confirm';input.value=read(localStorage,SIZES,{})[product.id]||'';input.oninput=()=>{const sizes=read(localStorage,SIZES,{});sizes[product.id]=input.value;try{localStorage.setItem(SIZES,JSON.stringify(sizes));}catch{}};label.append(input);detail.append(label);
      }
@@ -37,7 +38,7 @@
      minus.type=plus.type='button';minus.textContent='−';plus.textContent='+';minus.setAttribute('aria-label','Remove one '+product.name);plus.setAttribute('aria-label','Add one '+product.name);amount.textContent=cart[product.id];plus.disabled=cart[product.id]>=99;
      minus.onclick=()=>change(product.id,-1);plus.onclick=()=>change(product.id,1);qty.append(minus,amount,plus);row.append(img,detail,qty);list.append(row);
    }
-   const priced=products.filter(p=>cart[p.id]&&p.priceMinor>0);const unpriced=products.filter(p=>cart[p.id]&&!p.priceMinor);let subtotal=document.getElementById('import-subtotal');if(!subtotal){subtotal=document.createElement('p');subtotal.id='import-subtotal';list.after(subtotal);}subtotal.textContent=priced.length?'Xpress '+(unpriced.length?'priced items subtotal':'product subtotal')+': M '+(priced.reduce((sum,p)=>sum+p.priceMinor*cart[p.id],0)/100).toLocaleString('en-ZA',{minimumFractionDigits:0,maximumFractionDigits:0})+'. Delivery '+(unpriced.length?'and remaining items ':'')+'still to be quoted.':'';
+   const priced=products.filter(p=>cart[p.id]&&p.priceMinor>0);const unpriced=products.filter(p=>cart[p.id]&&!p.priceMinor);let subtotal=document.getElementById('import-subtotal');if(!subtotal){subtotal=document.createElement('p');subtotal.id='import-subtotal';list.after(subtotal);}subtotal.textContent=priced.length?'Xpress '+(unpriced.length?'priced items subtotal':'product subtotal')+': M '+(priced.reduce((sum,p)=>sum+p.priceMinor*cart[p.id],0)/100).toLocaleString('en-ZA',{minimumFractionDigits:0,maximumFractionDigits:2})+'. Delivery '+(unpriced.length?'and remaining items ':'')+'still to be quoted.':'';
    let route=document.getElementById('regional-note');if(!route){route=document.createElement('p');route.id='regional-note';route.className='catalogue-note';list.after(route);}route.hidden=!products.some(p=>cart[p.id]&&p.fulfilment==='regional');route.textContent='Some items may be sourced through South Africa, including Ladybrand collection where available. We confirm collection, any cross-border charges and delivery timing before payment.';
    const r=engine.recommend(cart);$('send-enquiry').disabled=!r.count;$('summary-note').hidden=!r.count;
    $('delivery-recommendation').dataset.type=r.type;$('delivery-title').textContent=r.title;$('delivery-reason').textContent=r.reason;
@@ -92,7 +93,7 @@
    const requested=read(localStorage,SIZES,{});
    const lines=products.filter(p=>cart[p.id]).map(p=>{
      let item='- '+p.name+' × '+cart[p.id];
-     item+=p.priceMinor>0?' | Indicative unit M '+(p.priceMinor/100).toFixed(0):' | Price to be quoted';
+     item+=p.priceMinor>0?' | Indicative unit M '+(p.priceMinor/100).toFixed(2):' | Price to be quoted';
      if(p.optionLabel||p.category==='sneakers')item+=' | Requested size / option: '+(requested[p.id]||'Please confirm with me');
      if(p.food)item+=' | If unavailable: '+substitution(p.id);
      if(p.sourceName)item+=' | Potential source: '+p.sourceName;
@@ -110,7 +111,7 @@
      history.unshift({at:new Date().toISOString(),quoteRef,items:Object.entries(cart).map(([id,quantity])=>({id,quantity}))});
      localStorage.setItem(k,JSON.stringify(history.slice(0,20)));
    }catch{}
-   window.location.href='https://wa.me/26663540048?text='+encodeURIComponent(message);
+   window.location.href='https://wa.me/'+(window.xpContact||'26663540048')+'?text='+encodeURIComponent(message);
  };
  // No silent migration of previously persisted precise coordinates.
  try{localStorage.removeItem('express-convenience-delivery-location-v1');}catch{}

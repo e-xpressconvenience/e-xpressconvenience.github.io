@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#124ac4">
 <title>Stock desk · Xpress Convenience</title>
 <link rel="stylesheet" href="assets/stock.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="assets/xp-session.js"></script>
 <script defer src="assets/stock-match.js"></script>
 <script defer src="assets/stock-api.js"></script>
 <script defer src="assets/stock.js"></script>
@@ -13,23 +15,18 @@
 <body>
 <header><div class="wrap bar">
 <img src="assets/xpress-blue-logo.png" alt="Xpress Convenience">
-<span id="badge">Staff access</span><button id="logout" class="quiet" hidden>Sign out</button>
+<a href="account.html" class="quiet" style="text-decoration:none">Account</a><span id="badge">Staff</span><button id="logout" class="quiet" hidden>Sign out</button>
 </div></header>
 <main class="wrap">
-<form id="auth" method="post" hidden class="panel">
-<h1>Stock desk</h1><p>Sign in with the account assigned to your shop.</p>
-<label>Email<input name="email" type="email" required autocomplete="username"></label>
-<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-<button class="primary">Sign in</button>
-</form>
+<div id="auth" hidden><a href="account.html">Return to My account</a></div>
 <div id="notice" role="status" hidden></div>
 <div id="desk" hidden>
 <div class="top">
 <div><small id="location"></small><h1>Stock desk</h1></div>
-<div id="views" hidden class="switch"><button data-view="xpress">Xpress team</button><button data-view="merchant">Shop counter</button></div>
+
 <label id="branches" hidden>Branch<select id="branch"></select></label>
 </div>
-<p id="practice" hidden>Try reserving the last Ginger Smash, then switch to the shop counter and try to sell it.</p>
+
 <p id="allocated" hidden>These units are set aside for Xpress. Keep them separate from counter stock.</p>
 <div class="summary">
 <div><span>On hand</span><strong id="total">0</strong></div>
