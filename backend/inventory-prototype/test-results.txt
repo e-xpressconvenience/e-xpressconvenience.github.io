@@ -1,0 +1,32 @@
+LIVE BASELINE (local copy)
+PASS online hold wins concurrent physical sale
+PASS physical sale wins concurrent online hold
+PASS two online holds for last unit
+PASS cancel twice then sell; no double release
+PASS duplicate sale and conflicting payload
+PASS concurrent duplicate sale requests deduct once
+PASS duplicate hold, confirmation and late cancellation
+PASS multi-line reservation rolls back on shortage
+PASS expired hold frees stock and cannot confirm
+PASS allocated stock blocks physical sale
+PASS outsider blocked and table access denied
+PASS count conflict and physical shortage quarantine
+PASS baseline permits till count (known gap)
+PASS baseline permits cross-operator count replay (known gap)
+14/14 tests completed
+CANDIDATE (local copy)
+PASS online hold wins concurrent physical sale
+PASS physical sale wins concurrent online hold
+PASS two online holds for last unit
+PASS cancel twice then sell; no double release
+PASS duplicate sale and conflicting payload
+PASS concurrent duplicate sale requests deduct once
+PASS duplicate hold, confirmation and late cancellation
+PASS multi-line reservation rolls back on shortage
+PASS expired hold frees stock and cannot confirm
+PASS allocated stock blocks physical sale
+PASS outsider blocked and table access denied
+PASS count conflict and physical shortage quarantine
+PASS till cannot alter physical stock counts
+PASS count reference cannot be silently reused by another operator
+14/14 tests completed

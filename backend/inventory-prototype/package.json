@@ -1,0 +1,10 @@
+{
+  "name": "xpress-stock-prototype-tests",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node test.cjs",
+    "test:baseline": "node test.cjs --baseline"
+  },
+  "dependencies": { "pg": "8.16.3" }
+}
