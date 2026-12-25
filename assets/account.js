@@ -164,6 +164,7 @@
     try{result=await account()}catch(e){if(ticket===epoch){auth('login');flash(errorMessage(e),true)}return}
     if(ticket!==epoch||currentId!==result.id)return;
     me=result;$('authform').reset();$('welcome').hidden=true;$('dashboard').hidden=false;
+    if($('inboxLink'))$('inboxLink').textContent=me.role==='admin'?'Open Xpress Manager →':'Quote inbox →';
     $('title').textContent=({admin:'Admin dashboard',rider:'Rider dashboard',merchant:'Merchant dashboard',customer:'My account'})[me.role];
     $('role').textContent='XPRESS CONVENIENCE';$('identity').textContent=[me.name,me.email].filter(Boolean).join(' · ');
     $('tabs').innerHTML=tabs[me.role].map(t=>button(t,t)).join('')+button('refresh','Refresh');
@@ -290,3 +291,4 @@
     await account(op,d);await show('Website');flash(op==='publish'?'Published to the website.':'Draft saved. Customers still see the published version.');
   }
 })();
+

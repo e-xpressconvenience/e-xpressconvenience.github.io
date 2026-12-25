@@ -107,7 +107,9 @@ function paint(){
     const row=node('div','');row.append(node('strong',h.ref));
     for(const l of h.lines){const i=get(l.sku);row.append(node('p',l.qty+' × '+(i?i.label+' · '+i.variant:l.sku),'muted'))}
     row.append(node('p','Held until '+fmt(h.expires)+' · Maseru time','muted'));
-    if(role()==='xpress'){
+    if(role()==='xpress'&&/^Q-[0-9a-f-]{36}$/.test(h.ref)){
+      const link=node('a','Manage in Quote inbox');link.href='quotes.html';row.append(link);
+    }else if(role()==='xpress'){
       const group=node('div','','actions');
       for(const a of ['confirm','cancel']){
         const button=node('button',actions[a]);button.onclick=()=>{

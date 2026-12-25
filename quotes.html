@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1448bd">
+  <meta name="referrer" content="no-referrer">
+  <title>Quote inbox | Xpress Convenience</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/account.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="assets/xp-session.js"></script>
+  <script defer src="assets/quotes.js"></script>
+<style>
+body{background:#f3f7fc;color:#112d50;margin:0}
+main{max-width:860px;margin:auto;padding:18px}
+header,article,details{background:white;border:1px solid #dce5ef;padding:18px;border-radius:16px;margin-bottom:14px;overflow-wrap:anywhere}
+header,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header a{color:#124ac4;font-weight:700}
+h1{font-size:clamp(27px,6vw,38px);letter-spacing:-1px;margin:15px 0 5px}
+h2{font-size:19px;margin:6px 0 10px}
+p{line-height:1.5;margin:8px 0 12px}
+small{font-weight:700;color:#1656ae}
+#notice{background:#e2edff;border-radius:12px;padding:14px;position:sticky;top:5px;z-index:1}
+#notice:empty{display:none}
+.line{border-top:1px solid #e3eaf1;padding:10px 0}
+summary{cursor:pointer;font-weight:700}
+label{display:grid;gap:6px;margin:12px 0}
+.tools{justify-content:flex-start;margin-top:12px}
+button:disabled{opacity:.55}
+</style></head><body>
+<main><header><a href="index.html">Xpress Convenience</a><a href="checkout.html">Basket</a><a href="account.html">My account</a></header>
+<div class="tools"><h1 id="title">Quote inbox</h1><button id="refresh">Refresh</button></div>
+<p>Review stock, delivery and the total before you agree. This inbox does not take payments or book a rider.</p>
+<p role="status" id="notice">Checking your account…</p>
+<div id="content"></div>
+</main></body></html>

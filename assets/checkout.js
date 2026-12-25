@@ -130,6 +130,13 @@
    }
    $('review-address').textContent=[d.name+' · '+d.phone,d.address,coords?'Pin: '+coords.lat+', '+coords.lng:'',d.notes].filter(Boolean).join('\n');
    $('review-terms').textContent=[sourcing,shortage,'Prepayment: '+payment,r.title].join('\n');
+   const accountDraft={ref:quoteRef.slice(3).toLowerCase(),at:Date.now(),preference:shortage+' · '+sourcing,
+     items:products.filter(p=>cart[p.id]).map(p=>({id:p.id,name:p.name,qty:cart[p.id],variant:p.optionLabel||p.category==='sneakers'?String(requested[p.id]||'').trim():'standard'}))};
+   $('account-quote').hidden=!quoteRef;
+   $('account-quote').onclick=e=>{
+     try{sessionStorage.setItem('xp-account-draft',JSON.stringify(accountDraft));}
+     catch{e.preventDefault();$('account-quote').textContent='Storage unavailable. Use WhatsApp below.';}
+   };
    draft={message,quoteRef,cart,fingerprint};
    review.showModal();review.scrollTop=0;
  };
