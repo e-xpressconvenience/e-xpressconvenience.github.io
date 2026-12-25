@@ -30,5 +30,25 @@
     }
     return {ref,lines:[...found.values()]};
   }
-  return {quote,match};
+  // A read-only comparison. Never create partial holds from a suggested route.
+  function compare(text,shops){
+    const rows=text.trim().split(/\r?\n/);
+    const header=rows.shift(),end=rows.pop();
+    if(!rows.length||rows.length>100)throw Error('Check the stock list length.');
+    const branches=shops.filter(s=>s.duty==='xpress');
+    const lines=rows.map(row=>{
+      const part=[header,row,end].join('\n');
+      const [qty,id,variant]=row.split(' | ');
+      const options=[];
+      for(const branch of branches){
+        try{match(part,branch.items);options.push(branch.name);}catch{}
+      }
+      return {label:qty+' × '+decodeURIComponent(id||'')+' · '+decodeURIComponent(variant||''),options};
+    });
+    const complete=branches.filter(s=>{
+      try{match(text,s.items);return true;}catch{return false;}
+    }).map(s=>s.name);
+    return {lines,complete};
+  }
+  return {quote,match,compare};
 });

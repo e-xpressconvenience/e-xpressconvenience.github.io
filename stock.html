@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="assets/stock.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="assets/xp-session.js"></script>
-<script defer src="assets/stock-match.js"></script>
+<script defer src="assets/stock-match.js?v=36"></script>
 <script defer src="assets/stock-api.js"></script>
-<script defer src="assets/stock.js"></script>
+<script defer src="assets/stock.js?v=36"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -33,6 +33,7 @@
 <div><span>Reserved</span><strong id="held">0</strong></div>
 <div><span>Available</span><strong id="free">0</strong></div>
 </div>
+<details class="panel" id="exceptions"><summary id="readiness">Stock checks</summary><div id="issues"></div></details>
 <div class="columns">
 <section class="panel catalogue">
 <div class="row"><h2>Inventory</h2><button id="sync" class="quiet">Refresh</button></div>
@@ -49,7 +50,9 @@
 <summary>Match a WhatsApp quote</summary>
 <p class="fine">Paste only the section from “Stock ref” to “End stock list”. Check each item against the customer's request before reserving.</p>
 <textarea id="quote" placeholder="Stock ref XP-…" maxlength="32000" aria-label="Stock list" rows="4"></textarea>
-<button class="quiet" id="match" type="button">Find matching items</button>
+<button class="quiet" id="match" type="button">Match this branch</button>
+<button class="quiet" id="compare" type="button">Compare branches</button>
+<div id="comparison" aria-live="polite" style="overflow-wrap:anywhere"></div>
 </details><form id="action">
 <label id="typeLabel">Action<select id="type"></select></label>
 <label id="refLabel">Order or receipt reference<input id="ref" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9_.\/:\-]{0,79}" autocomplete="off" required></label>

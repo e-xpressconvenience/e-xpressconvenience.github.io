@@ -19,3 +19,15 @@ test('No guessing or partial matching',()=>{
   assert.throws(()=>match(code('UK 7'),items.map(i=>({...i,review:true}))));
   assert.throws(()=>match(code('UK 7'),items.map(i=>({...i,fresh:false}))));
 });
+
+test('Cross-branch comparison respects roles, holds, freshness and whole basket matching',()=>{
+  const {compare}=require('../assets/stock-match.js');
+  const shop=(name,items,duty='xpress')=>({name,items,duty});
+  const shops=[shop('A',items.slice(0,2)),shop('B',items.slice(2)),shop('C',items,'merchant'),
+    shop('D',items.map(i=>({...i,fresh:false}))),shop('E',items.map(i=>({...i,held:i.qty})))];
+  const result=compare(code('UK 7'),shops);
+  assert.deepEqual(result.complete,[]);
+  assert.deepEqual(result.lines.map(l=>l.options),[['A'],['B']]);
+  assert.deepEqual(compare(code('UK 7'),[...shops,shop('F',items)]).complete,['F']);
+  assert.deepEqual(compare(code('UK 9'),shops).lines[0].options,[]);
+});

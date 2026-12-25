@@ -7,7 +7,7 @@ const events={hold:'Reserved',count:'Counted',sale:'Counter sale',confirm:'Xpres
 const pending=new Map();
 let shops=[],shop,sku,revision,active=false,busy=false,reading=false,serverAt,offset=0;
 const get=code=>shop.items.find(i=>i.sku===code);
-const free=i=>i.review?0:Math.max(0,i.qty-i.held);
+const free=i=>i.review||!i.fresh?0:Math.max(0,i.qty-i.held);
 const role=()=>shop.duty;
 const code=()=>crypto.randomUUID().slice(0,12).toUpperCase();
 function node(tag,value,cls){
@@ -50,6 +50,7 @@ function populate(){
   $('location').textContent=shop.name;
   $('allocated').hidden=shop.mode!=='allocated';
   $('badge').textContent=role()==='xpress'?'Xpress team':'Shop counter';
+  $('comparison').replaceChildren();
   $('importer').hidden=role()!=='xpress';$('quote').value='';
   const allowed=[...(role()==='xpress'?['hold']:[]),...(shop.mode==='shared'?['sale']:[]),'count'];
   $('type').replaceChildren(...allowed.map(a=>new Option(actions[a],a)));
@@ -83,6 +84,14 @@ function paint(){
   if(!shop)return;
   for(const [key,calc] of [['total',i=>i.qty],['held',i=>i.held],['free',free]])
     $(key).textContent=shop.items.reduce((a,i)=>a+calc(i),0).toLocaleString('en-ZA');
+  const issues=$('issues');
+  issues.replaceChildren();
+  const flagged=shop.items.filter(i=>!free(i));
+  $('readiness').textContent=(shop.items.length-flagged.length)+' of '+shop.items.length+' items available · '+flagged.length+' to check';
+  for(const i of flagged){
+    const b=node('button',i.label+' · '+i.variant+' — '+(i.review?'Resolve shortage':!i.fresh?'Count required':i.held?'Check holds':'Restock'),'quiet');
+    b.type='button';b.onclick=()=>{select(i.sku);$('edit').scrollIntoView({block:'start'})};issues.append(b);
+  }
   const item=get(sku);$('edit').hidden=!item;
   if(item){
     $('name').textContent=item.label;$('description').textContent=item.variant+' · '+item.sku;
@@ -102,7 +111,7 @@ function paint(){
       const group=node('div','','actions');
       for(const a of ['confirm','cancel']){
         const button=node('button',actions[a]);button.onclick=()=>{
-          if(window.confirm(actions[a]+' for '+h.ref+'?'))submit(a,h.ref,[]);
+          if(window.confirm((a==='confirm'?'Verify payment and all supplier holds first. Do not rely on a screenshot or PIN. ':'')+actions[a]+' for '+h.ref+'?'))submit(a,h.ref,[]);
         };group.append(button);
       }
       row.append(group);
@@ -124,12 +133,14 @@ async function refresh(initial=false){
   try{
     const snapshot=await api.read();shops=snapshot.shops;serverAt=snapshot.at;offset=Date.parse(serverAt)-Date.now();
     if(!shops.length){$('auth').hidden=false;$('desk').hidden=true;shop=null;active=false;say('notice','This account has no assigned branch. Contact the Xpress owner to arrange access.');return}
+    $('comparison').replaceChildren();
     const old=shop;shop=shops.find(s=>s.id===shop?.id)||shops[0];
     $('branches').hidden=shops.length<2;
     $('branch').replaceChildren(...shops.map(s=>new Option(s.name,s.id)));$('branch').value=shop.id;
     $('desk').hidden=false;active=true;say('notice');
     if(initial||shop.id!==old?.id||shop.duty!==old?.duty||shop.mode!==old?.mode||!get(sku))populate();else paint();
   }catch(e){
+    $('comparison').replaceChildren();
     if(e.message==='SIGN_IN_REQUIRED'){active=false;$('desk').hidden=true;$('auth').hidden=false}
     say('notice',e.message==='SIGN_IN_REQUIRED'?showError(e):'Stock could not be refreshed. Do not sell until you reconnect.',true);
     $('submit').disabled=true;
@@ -159,6 +170,17 @@ async function submit(action,ref,lines){
     result(showError(e),true);
   }finally{busy=false;$('desk').inert=false;$('submit').disabled=!$('notice').hidden}
 }
+$('quote').oninput=()=>$('comparison').replaceChildren();
+$('compare').onclick=()=>{
+  if(!active||role()!=='xpress'||!$('notice').hidden)return;
+  const box=$('comparison');box.replaceChildren();
+  try{
+    const plan=window.XpQuote.compare($('quote').value,shops);
+    box.append(node('p',plan.complete.length?'Full basket at '+plan.complete.join(', '):'No complete match. Check missing options and confirm each supplier before quoting.'));
+    for(const l of plan.lines)box.append(node('p',l.label+' — '+(l.options.join(', ')||'Check stock or variant'),'muted'));
+    box.append(node('p','Availability only. Nothing held. Confirm costs and delivery with the customer before splitting a basket.','fine'));
+  }catch{box.textContent='Check the pasted stock list.'}
+};
 $('match').onclick=()=>{
   if(role()!=='xpress')return;
   $('type').value='hold';setForm();

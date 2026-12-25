@@ -83,7 +83,11 @@
  $('remember-location').onchange=persist;
  $('clear-details').onclick=()=>{cancelGPS();inputs.forEach(id=>$(id).value='');$('remember-location').checked=false;updatePin(null);try{localStorage.removeItem(DETAILS);sessionStorage.removeItem(SESSION);localStorage.removeItem('express-convenience-delivery-location-v1');}catch{}status('Delivery details cleared from this device.');};
  function fail(text,field){$('quote-error').hidden=false;$('quote-error').textContent=text;$(field)?.focus();}
- $('send-enquiry').onclick=()=>{
+ let draft;
+ const review=$('review');
+ $('revise').onclick=()=>review.close();
+ review.onclose=()=>{draft=null;$('review-items').replaceChildren();$('review-address').textContent='';};
+ $('send-enquiry').onclick=async()=>{
    const cart=getCart(),r=engine.recommend(cart),d=details();if(!r.count)return;
    if(d.address.length<5)return fail('Please add an address or useful landmark.','delivery-address');
    if(d.name.length<2)return fail('Please enter the recipient’s name.','recipient-name');
@@ -102,12 +106,43 @@
      return item;
    });
    // A request only. The office reviews the exact SKUs before placing a hold.
-   const quoteRef=window.XpQuote && window.crypto?.randomUUID ? 'XP-'+crypto.randomUUID().toUpperCase() : '';
+   const shortage=$('shortage').value;
+   const payment=document.querySelector('[name="payment"]:checked').value;
+   const sourcing=$('sourcing-preference').selectedOptions[0].text;
+   const snapshot=JSON.stringify([cart,d,lines,shortage,payment,sourcing]);
+   let quoteRef=window.XpQuote && window.crypto?.randomUUID ? 'XP-'+crypto.randomUUID().toUpperCase() : '';
+   // Keep only a session fingerprint for short retries. Never treat it as an order ID.
+   let fingerprint='';
+   try{
+     fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(snapshot)))).join('.');
+     const previous=read(sessionStorage,'xp-last-request');
+     if(previous.fingerprint===fingerprint && Date.now()-previous.at<900000 && /^XP-[A-F0-9-]{36}$/.test(previous.ref))quoteRef=previous.ref;
+   }catch{}
+   if(review.open)return;
    const stockList=quoteRef?window.XpQuote.quote(quoteRef,products,cart,requested):'';
-   const message=['Hi Xpress Convenience, please quote for this sourcing order request:',...lines,stockList,'','Recipient: '+d.name,'Contact: '+d.phone,'Delivery address / landmark: '+d.address,coords?'Confirmed destination: https://www.google.com/maps?q='+coords.lat+','+coords.lng:'Location: address only',coords?.accuracy!=null?'GPS accuracy: approximately '+coords.accuracy+' m':'','Instructions: '+(d.notes||'None'),'Delivery guidance: '+r.title,'Please verify pack sizes, routes and a suitable vehicle.','Sourcing preference: '+(document.getElementById('sourcing-preference')?.value==='flexible'?'Compare a lower-cost option; I can wait. Quote savings and arrival range separately; keep fresh food on a suitable local route.':'Prioritise local sourcing and earlier arrival.'),'Payment preference: '+(document.querySelector('[name="payment"]:checked')?.value||'Not selected'),'Please confirm supplier stock, final prices, sourcing charges, delivery fee, total and a feasible arrival window before I approve payment.'].filter(Boolean).join('\n');
+   const message=['Hi Xpress Convenience, please quote for this sourcing order request:',...lines,stockList,'','Recipient: '+d.name,'Contact: '+d.phone,'Delivery address / landmark: '+d.address,coords?'Confirmed destination: https://www.google.com/maps?q='+coords.lat+','+coords.lng:'Location: address only',coords?.accuracy!=null?'GPS accuracy: approximately '+coords.accuracy+' m':'','Instructions: '+(d.notes||'None'),'Delivery guidance: '+r.title,'Please verify pack sizes, routes and a suitable vehicle.','Sourcing preference: '+(document.getElementById('sourcing-preference')?.value==='flexible'?'Compare a lower-cost option; I can wait. Quote savings and arrival range separately; keep fresh food on a suitable local route.':'Prioritise local sourcing and earlier arrival.'),'If stock is short: '+shortage,'Preferred prepayment after approval: '+payment,'Please confirm the hold deadline for all items. Ask me before changing the total, splitting delivery or revising the arrival time.','Please confirm supplier stock, final prices, sourcing charges, delivery fee, total and a feasible arrival window before I approve payment.'].filter(Boolean).join('\n');
+   $('reference').textContent=quoteRef;
+   $('review-items').replaceChildren();
+   for(const line of lines){
+     const row=document.createElement('div');
+     row.textContent=line.slice(2).split(' | ').filter(part=>!part.startsWith('Retailer collection:')).join('\n');
+     $('review-items').append(row);
+   }
+   $('review-address').textContent=[d.name+' · '+d.phone,d.address,coords?'Pin: '+coords.lat+', '+coords.lng:'',d.notes].filter(Boolean).join('\n');
+   $('review-terms').textContent=[sourcing,shortage,'Prepayment: '+payment,r.title].join('\n');
+   draft={message,quoteRef,cart,fingerprint};
+   review.showModal();review.scrollTop=0;
+ };
+ window.addEventListener('storage',e=>{if(review.open&&[CART,SIZES,SUBS,null].includes(e.key))review.close();});
+ $('handoff').onclick=()=>{
+   if(!draft)return;
+   const {message,quoteRef,cart,fingerprint}=draft;
+   review.close();
+   try{if(fingerprint&&quoteRef)sessionStorage.setItem('xp-last-request',JSON.stringify({fingerprint,ref:quoteRef,at:Date.now()}));}catch{}
    // Record the handoff only, not a confirmed or sent order. No contact or address data is stored here.
    try{
      const k='xpress-quote-history-v1';let history=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(history))history=[];
+     if(quoteRef)history=history.filter(entry=>entry?.quoteRef!==quoteRef);
      history.unshift({at:new Date().toISOString(),quoteRef,items:Object.entries(cart).map(([id,quantity])=>({id,quantity}))});
      localStorage.setItem(k,JSON.stringify(history.slice(0,20)));
    }catch{}
