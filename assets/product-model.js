@@ -36,8 +36,22 @@
    const colour=label.match(/(?:colour|color)\s*:\s*([^,|]+)/i);
    return {storage:storage?storage[1].replace(/\s+/g,'').toUpperCase():null,color:colour?colour[1].trim():null};
  };
+ // Use explicit catalogue colour labels only; repeated storage capacities are not extra colours.
+ const listedColors=(p,all)=>{
+   const values=variants(p,all).flatMap(v=>{
+     const color=variantParts(v).color;
+     const options=(v.options||[]).filter(o=>/^(colou?r|shade)$/i.test(String(o.name||''))).flatMap(o=>Array.isArray(o.values)?o.values:[]);
+     return [color,...options].filter(x=>typeof x==='string'&&x.trim()&&x.length<=60).map(x=>x.trim());
+   });
+   return [...new Map(values.map(x=>[x.toLowerCase(),x])).values()];
+ };
+ // A summary is only displayed when a verified-order review feed provides it.
+ const verifiedRating=p=>{
+   const r=p.reviewSummary;
+   return r?.source==='verified-purchases'&&Number.isSafeInteger(r.count)&&r.count>0&&Number.isFinite(r.average)&&r.average>=1&&r.average<=5?{count:r.count,average:r.average}:null;
+ };
  const money=n=>'M '+(n/100).toLocaleString('en-ZA',{maximumFractionDigits:2});
  const promotion=(p,now=Date.now())=>p.promotion&&p.promotion.approved===true&&Number.isSafeInteger(p.promotion.wasMinor)&&p.promotion.wasMinor>p.priceMinor&&Date.parse(p.promotion.endsAt)>now?p.promotion:null;
  const relatedScore=(a,b)=>{const tokens=x=>x.name.toLowerCase().match(/[a-z]{3,}/g)||[];const aa=tokens(a),bb=tokens(b);return (aa[0]===bb[0]?5:0)+aa.filter(t=>bb.includes(t)).length;};
- return {groupKey,displayTitle,iphoneModel,shoeModel,variants,variantParts,money,promotion,relatedScore};
+ return {groupKey,displayTitle,iphoneModel,shoeModel,variants,variantParts,listedColors,verifiedRating,money,promotion,relatedScore};
 });

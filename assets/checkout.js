@@ -81,7 +81,7 @@
  $('confirm-pin').onchange=()=>{persist();status($('confirm-pin').checked?'Destination pin confirmed. Add a landmark so we can find the entrance.':'Check your pin and confirm it before including it in your quote.');};
  inputs.forEach(id=>$(id).addEventListener('input',()=>{persist();$('quote-error').hidden=true;}));
  $('remember-location').onchange=persist;
- $('clear-details').onclick=()=>{cancelGPS();inputs.forEach(id=>$(id).value='');$('remember-location').checked=false;updatePin(null);try{localStorage.removeItem(DETAILS);sessionStorage.removeItem(SESSION);localStorage.removeItem('express-convenience-delivery-location-v1');}catch{}status('Delivery details cleared from this device.');};
+ $('clear-details').onclick=()=>{cancelGPS();inputs.forEach(id=>$(id).value='');$('remember-location').checked=false;updatePin(null);try{localStorage.removeItem(DETAILS);sessionStorage.removeItem(SESSION);sessionStorage.removeItem('xpress-shopping-area-v1');localStorage.removeItem('express-convenience-delivery-location-v1');}catch{}status('Delivery details cleared from this device.');};
  function fail(text,field){$('quote-error').hidden=false;$('quote-error').textContent=text;$(field)?.focus();}
  let draft;
  const review=$('review');
@@ -89,7 +89,7 @@
  review.onclose=()=>{draft=null;$('review-items').replaceChildren();$('review-address').textContent='';};
  $('send-enquiry').onclick=async()=>{
    const cart=getCart(),r=engine.recommend(cart),d=details();if(!r.count)return;
-   if(d.address.length<5)return fail('Please add an address or useful landmark.','delivery-address');
+   if(d.address.length<5||['naleli','ha foso','maseru'].includes(d.address.toLowerCase()))return fail('Please add a specific delivery address or useful landmark, not just an area.','delivery-address');
    if(d.name.length<2)return fail('Please enter the recipient’s name.','recipient-name');
    if(!/^[+\d\s()-]+$/.test(d.phone)||d.phone.replace(/\D/g,'').length<8||d.phone.replace(/\D/g,'').length>15)return fail('Please enter a valid recipient phone number.','recipient-phone');
    if(coords&&!d.confirmed)return fail('Please check and confirm the destination pin, or remove it to use the address only.','confirm-pin');
@@ -160,6 +160,8 @@
  let saved={};try{saved=read(sessionStorage,SESSION,read(localStorage,DETAILS));$('remember-location').checked=!!localStorage.getItem(DETAILS);}catch{}
  const fields={'delivery-address':'address','delivery-notes':'notes','recipient-name':'name','recipient-phone':'phone'};
  for(const [id,key]of Object.entries(fields))if(typeof saved[key]==='string')$(id).value=saved[key].slice(0,$(id).maxLength);
+ // Reuse only the area explicitly selected in the homepage, never precise coordinates.
+ if(!saved.address){try{const area=sessionStorage.getItem('xpress-shopping-area-v1');if(['Naleli','Ha Foso','Maseru'].includes(area))$('delivery-address').value=area;}catch{}}
  if(engine.validCoords(saved.coords)){updatePin(saved.coords);status('Previous destination restored. Please confirm it is correct for this delivery.');}
  window.addEventListener('storage',e=>{if(e.key===CART)render();});render();
 })();
