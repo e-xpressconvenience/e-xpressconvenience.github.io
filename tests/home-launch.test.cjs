@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),M=require('../assets/product-model.js');
+const variants=[{id:'1',category:'phones',name:'iPhone 16',variant:'Storage: 128 GB, Colour: Blue'},{id:'2',category:'phones',name:'iPhone 16',variant:'Storage: 256 GB, Colour: Blue'},{id:'3',category:'phones',name:'iPhone 16',variant:'Storage: 128 GB, Colour: Black'},{id:'4',category:'phones',name:'iPhone 16 Plus',variant:'Storage: 128 GB, Colour: Red'}];
+assert.deepEqual(M.listedColors(variants[0],variants),['Blue','Black']);
+assert.equal(M.verifiedRating({rating:4.9}),null);
+assert.equal(M.verifiedRating({reviewSummary:{source:'retailer',count:5,average:4}}),null);
+assert.equal(M.verifiedRating({reviewSummary:{source:'verified-purchases',count:0,average:5}}),null);
+assert.deepEqual(M.verifiedRating({reviewSummary:{source:'verified-purchases',count:12,average:4.5}}),{count:12,average:4.5});
+const homepage=fs.readFileSync('index.html','utf8'), checkout=fs.readFileSync('assets/checkout.js','utf8');
+assert(homepage.includes('id="xp-area"')&&homepage.includes('Made in Lesotho')&&homepage.includes('confirm'));
+assert(checkout.includes("sessionStorage.removeItem('xpress-shopping-area-v1')"));
+assert(!homepage.includes('Best Sellers'));
+assert(homepage.includes('assets/home-launch.js')&&homepage.includes('assets/home-launch.css'));
+console.log('Home launch contracts: distinct listed colors, verified-only reviews and honest promotions passed.');
