@@ -50,3 +50,38 @@ window.xpStoreReady=(async()=>{
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  const appScript=document.createElement('script');appScript.src='assets/app-mode.js?v=35';document.head.append(appScript);
 })();
+
+;(()=>{
+ if(window.top!==window||navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ const key='xp-measure-v1',api='https://zheqnbaiqsyeubakrolm.supabase.co',authKey='sb-zheqnbaiqsyeubakrolm-auth-token';
+ let last=Date.now(),view='';
+ const enabled=()=>localStorage.getItem(key)==='yes'&&localStorage.getItem('xp-test')!=='1';
+ function send(k,s=''){
+  try{
+   if(document.hidden||!enabled()||Date.now()-last>=300000)return;
+   const auth=JSON.parse(localStorage.getItem(authKey)||'null');
+   const headers={'Content-Type':'application/json',apikey:'sb_publishable_ZPNXLqvhmav9OZ-Up4d-TQ_KCdzerBu'};
+   if(auth){if(!auth.access_token||auth.expires_at*1000<Date.now())return;headers.Authorization='Bearer '+auth.access_token}
+   const day=new Date(Date.now()+7200000).toISOString().slice(0,10);
+   let [date,b]=(localStorage.getItem(key+'-id')||'').split('/');
+   if(date!==day||!b){b=crypto.randomUUID();localStorage.setItem(key+'-id',day+'/'+b)}
+   fetch(api+'/rest/v1/rpc/xp_activity',{method:'POST',credentials:'omit',redirect:'error',headers,body:JSON.stringify({b,k,s}),keepalive:true}).catch(()=>{});
+  }catch{}
+ }
+ function start(){
+  const foot=document.querySelector('footer');if(!foot)return;
+  const box=document.createElement('details'),summary=document.createElement('summary'),info=document.createElement('p'),button=document.createElement('button');
+  summary.textContent='Analytics preferences';
+  info.textContent='Optional analytics counts active browsers, product views and basket adds. We use a daily browser ID and link activity to your account when signed in. Managers see totals. Turn off to stop new tracking.';
+  button.type='button';
+  const label=()=>button.textContent=enabled()?'Turn off analytics':'Allow analytics';
+  button.onclick=()=>{const on=!enabled();localStorage.setItem(key,on?'yes':'no');localStorage.removeItem(key+'-id');label();if(on)send(view?'view':'online',view)};
+  label();box.append(summary,info,button);foot.append(box);
+ }
+ for(const event of ['pointerdown','keydown','scroll'])addEventListener(event,()=>{if(Date.now()-last>=300000){last=Date.now();send('online')}last=Date.now()},{passive:true});
+ addEventListener('xp-view',e=>{view=e.detail;send('view',view)});
+ addEventListener('xp-basket',e=>send('basket',e.detail));
+ addEventListener('storage',e=>{if(e.key===authKey)send('online')});
+ setInterval(()=>send('online'),60000);send('online');
+ try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()}catch{}
+})();
